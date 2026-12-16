@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QStringList>
+#include <QtContainerFwd>
 
 #include <memory>
 
@@ -19,10 +20,14 @@ class YouTubeChannel;
 struct CommandContext {
     QStringList words;
 
-    // Can be null
+    /// The channel the command was executed in.
+    ///
+    /// Can be null if the command was executed outside of a channel context.
     ChannelPtr channel;
 
-    // Can be null if `channel` is null or if `channel` is not a Twitch channel
+    /// The Twitch channel the command was executed in.
+    ///
+    /// Can be null if the command was executed outside of a channel context, or if `channel` is not a Twitch channel.
     TwitchChannel *twitchChannel;
 
     // Can be null if `channel` is null or if `channel` is not a Kick channel

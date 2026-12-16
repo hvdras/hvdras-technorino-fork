@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 Contributors to Chatterino <https://chatterino.com>
+// SPDX-FileCopyrightText: 2026 Contributors to Chatterino <https://chatterino.com>
 //
 // SPDX-License-Identifier: MIT
 
@@ -16,7 +16,7 @@
 #include "providers/twitch/TwitchAccount.hpp"
 #include "providers/twitch/TwitchChannel.hpp"
 #include "singletons/Settings.hpp"
-#include "singletons/Theme.hpp"
+#include "util/FormatTime.hpp"
 #include "widgets/buttons/DrawnButton.hpp"
 #include "widgets/dialogs/UserInfoPopup.hpp"
 #include "widgets/splits/Split.hpp"
@@ -185,38 +185,19 @@ EmotePtr findThirdPartyEmote(TwitchChannel *channel, const QString &word)
 }  // namespace
 
 PinnedMessageWidget::PinnedMessageWidget(QWidget *parent)
-    : BaseWidget(parent)
-    , pinnedByLabel_(new QLabel(this))
-    , countdownLabel_(new QLabel(this))
+    : SplitBanner(parent)
     , menuButton_(new DrawnButton(DrawnButton::Symbol::Kebab, {}, this))
     , messageText_(new PinnedTextBrowser(this))
     , footerLabel_(new QLabel(this))
     , progressTimer_(new QTimer(this))
     , autoHideTimer_(new QTimer(this))
 {
-    this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
-
-    auto *outerBox = new QVBoxLayout(this);
-    outerBox->setContentsMargins(0, 0, 0, 0);
-    outerBox->setSpacing(0);
-
-    auto *contentBox = new QVBoxLayout();
-    contentBox->setContentsMargins(8, 6, 8, 6);
-    contentBox->setSpacing(3);
-
     // Header row: "Pinned by <user>"  [⋮]
-    auto *headerRow = new QHBoxLayout();
-    headerRow->setSpacing(4);
-
-    headerRow->addWidget(this->pinnedByLabel_);
-    headerRow->addStretch(1);
     this->menuButton_->setScaleIndependentSize(28, 28);
     this->menuButton_->setToolTip(u"Mod options"_s);
     this->menuButton_->setMenu(this->buildModMenu());
     this->menuButton_->hide();
-    headerRow->addWidget(this->menuButton_);
-
-    contentBox->addLayout(headerRow);
+    this->headerRow_->addWidget(this->menuButton_);
 
     // Message body — QTextBrowser renders rich text with clickable links and
     // async-loaded emote images.
@@ -240,24 +221,8 @@ PinnedMessageWidget::PinnedMessageWidget(QWidget *parent)
     footerRow->addWidget(this->footerLabel_);
     footerRow->addStretch(1);
 
-    this->countdownLabel_->setStyleSheet(MUTED_STYLE);
-    this->countdownLabel_->hide();
     footerRow->addWidget(this->countdownLabel_);
-    contentBox->addLayout(footerRow);
-
-    outerBox->addLayout(contentBox);
-
-    // 1px bottom border - separates pin widget from the chat view below
-    auto *bottomBorder = new QWidget(this);
-    bottomBorder->setFixedHeight(1);
-    bottomBorder->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    bottomBorder->setAutoFillBackground(true);
-    {
-        QPalette pal = bottomBorder->palette();
-        pal.setColor(QPalette::Window, pal.color(QPalette::Mid));
-        bottomBorder->setPalette(pal);
-    }
-    outerBox->addWidget(bottomBorder);
+    this->contentBox_->addLayout(footerRow);
 
     // Countdown timer (fires every second)
     this->progressTimer_->setInterval(1s);
@@ -301,26 +266,9 @@ void PinnedMessageWidget::tickProgress()
         return;
     }
 
-    const qint64 remainingMs = endsMs - nowMs;
-    const qint64 totalSecs = (remainingMs + 999) / 1000;  // round up
-    const qint64 hours = totalSecs / 3600;
-    const qint64 mins = (totalSecs % 3600) / 60;
-    const qint64 secs = totalSecs % 60;
-
-    QString timeStr;
-    if (hours > 0)
-    {
-        timeStr = u"\u23F1 %1:%2:%3"_s.arg(hours)
-                      .arg(mins, 2, 10, QChar(u'0'))
-                      .arg(secs, 2, 10, QChar(u'0'));
-    }
-    else
-    {
-        timeStr = u"\u23F1 %1:%2"_s.arg(mins, 2, 10, QChar(u'0'))
-                      .arg(secs, 2, 10, QChar(u'0'));
-    }
-
-    this->countdownLabel_->setText(timeStr);
+    const auto remaining = std::chrono::milliseconds(endsMs - nowMs);
+    this->countdownLabel_->setText(
+        u"\u23F1 %1"_s.arg(formatCountdown(remaining)));
     this->countdownLabel_->show();
 }
 
@@ -453,7 +401,7 @@ void PinnedMessageWidget::refresh()
 
     const auto mode = static_cast<UsernameDisplayMode>(
         getSettings()->usernameDisplayMode.getValue());
-    this->pinnedByLabel_->setText(u"Pinned by <b>%1</b>"_s.arg(
+    this->headerLabel_->setText(u"Pinned by <b>%1</b>"_s.arg(
         pin->pinnedBy.formatted(mode).toHtmlEscaped()));
 
     // Build rich-text HTML from message fragments so that URLs become
@@ -650,19 +598,19 @@ void PinnedMessageWidget::updateMessageHeightIfNeeded()
 
 void PinnedMessageWidget::resizeEvent(QResizeEvent *event)
 {
-    BaseWidget::resizeEvent(event);
+    SplitBanner::resizeEvent(event);
     this->updateMessageHeight();
 }
 
 void PinnedMessageWidget::showEvent(QShowEvent *event)
 {
-    BaseWidget::showEvent(event);
+    SplitBanner::showEvent(event);
     this->visibilityChanged.invoke();
 }
 
 void PinnedMessageWidget::hideEvent(QHideEvent *event)
 {
-    BaseWidget::hideEvent(event);
+    SplitBanner::hideEvent(event);
     this->visibilityChanged.invoke();
 }
 
@@ -694,11 +642,6 @@ void PinnedMessageWidget::scaleChangedEvent(float newScale)
     footerFont.setFamily(getSettings()->chatFontFamily.getValue());
     footerFont.setPointSizeF(chatFontPt * 0.82F * s);
     this->footerLabel_->setFont(footerFont);
-}
-
-void PinnedMessageWidget::mousePressEvent(QMouseEvent *event)
-{
-    // ignore to disable the parent's right click menu
 }
 
 }  // namespace chatterino

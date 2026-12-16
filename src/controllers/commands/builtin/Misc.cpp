@@ -7,7 +7,6 @@
 #include "Application.hpp"
 #include "providers/translation/Translator.hpp"
 #include "common/Channel.hpp"
-#include "controllers/accounts/AccountController.hpp"
 #include "controllers/commands/CommandContext.hpp"
 #include "controllers/userdata/UserDataController.hpp"
 #include "providers/kick/KickChannel.hpp"
@@ -261,7 +260,7 @@ QString marker(const CommandContext &ctx)
     }
 
     // Avoid Helix calls without Client ID and/or OAuth Token
-    if (getApp()->getAccounts()->twitch.getCurrent()->isAnon())
+    if (ctx.executor->isAnon())
     {
         ctx.channel->addSystemMessage(
             "You need to be logged in to create stream markers!");
@@ -801,7 +800,7 @@ QString openLogs(const CommandContext &ctx)
     }
 
     QString urlStr =
-        "https://tv.supa.sh/logs?c=" + channelName + "&u=" + userName;
+        "https://lurkology.com/logs?c=" + channelName + "&u=" + userName;
     QUrl url = QUrl::fromUserInput(urlStr);
 
     bool res = false;

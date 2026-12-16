@@ -26,6 +26,7 @@ class SplitInput;
 class SplitContainer;
 class SplitOverlay;
 class PinnedMessageWidget;
+class KickPredictionWidget;
 class SelectChannelDialog;
 class OverlayWindow;
 
@@ -61,6 +62,7 @@ public:
     SplitInput &getInput();
     SplitHeader &getHeader() const;
     [[nodiscard]] PinnedMessageWidget *getPinnedBanner() const;
+    [[nodiscard]] KickPredictionWidget *getPredictionBanner() const;
 
     IndirectChannel getIndirectChannel() const;
     ChannelPtr getChannel() const;
@@ -224,6 +226,7 @@ public Q_SLOTS:
     void openSubPage();
     void reconnect();
     void togglePinnedBanner();
+    void togglePredictionBanner();
 };
 
 }  // namespace chatterino

@@ -43,6 +43,7 @@
 #include "widgets/OverlayWindow.hpp"
 #include "widgets/Scrollbar.hpp"
 #include "widgets/splits/DraggedSplit.hpp"
+#include "widgets/splits/KickPredictionWidget.hpp"
 #include "widgets/splits/PinnedMessageWidget.hpp"
 #include "widgets/splits/SplitContainer.hpp"
 #include "widgets/splits/SplitHeader.hpp"
@@ -89,6 +90,19 @@ void showTutorialVideo(QWidget *parent, const QString &source,
     movie->start();
     window->getLayoutContainer()->setLayout(layout);
     window->show();
+}
+
+void openStreamUrl(const QString &url)
+{
+    if (getSettings()->openLinksIncognito &&
+        getSettings()->openStreamsIncognito && supportsIncognitoLinks())
+    {
+        openLinkIncognito(url);
+    }
+    else
+    {
+        QDesktopServices::openUrl(QUrl(url));
+    }
 }
 }  // namespace
 
@@ -751,6 +765,11 @@ PinnedMessageWidget *Split::getPinnedBanner() const
     return this->pinnedBanner_;
 }
 
+KickPredictionWidget *Split::getPredictionBanner() const
+{
+    return this->predictionBanner_;
+}
+
 void Split::updateInputPlaceholder()
 {
     auto channel = this->getChannel();
@@ -911,15 +930,7 @@ void Split::openChannelInBrowserPlayer(ChannelPtr channel)
 {
     if (auto *twitchChannel = dynamic_cast<TwitchChannel *>(channel.get()))
     {
-        const auto playerUrl = TWITCH_PLAYER_URL.arg(twitchChannel->getName());
-        if (getSettings()->openLinksIncognito && supportsIncognitoLinks())
-        {
-            openLinkIncognito(playerUrl);
-        }
-        else
-        {
-            QDesktopServices::openUrl(QUrl(playerUrl));
-        }
+        openStreamUrl(TWITCH_PLAYER_URL.arg(twitchChannel->getName()));
     }
 }
 
@@ -1126,6 +1137,7 @@ void Split::updateChannelConnections()
                 this->header_->updateChannelText();
             });
         this->pinnedBanner_->setChannel(tc);
+        this->predictionBanner_->setChannel(nullptr);
     }
     else if (kc != nullptr)
     {
@@ -1143,10 +1155,12 @@ void Split::updateChannelConnections()
                 this->getInput().setSendWaitStatus(text);
             });
         this->pinnedBanner_->setChannel(nullptr);
+        this->predictionBanner_->setChannel(kc);
     }
     else
     {
         this->pinnedBanner_->setChannel(nullptr);
+        this->predictionBanner_->setChannel(nullptr);
     }
 }
 
@@ -1385,8 +1399,7 @@ void Split::openInBrowser()
 
     if (auto *twitchChannel = dynamic_cast<TwitchChannel *>(channel.get()))
     {
-        QDesktopServices::openUrl("https://www.twitch.tv/" +
-                                  twitchChannel->getName());
+        openStreamUrl("https://www.twitch.tv/" + twitchChannel->getName());
     }
     else if (auto *kc = dynamic_cast<KickChannel *>(channel.get()))
     {
@@ -1557,6 +1570,11 @@ void Split::reconnect()
 void Split::togglePinnedBanner()
 {
     this->pinnedBanner_->toggleUserPinned();
+}
+
+void Split::togglePredictionBanner()
+{
+    this->predictionBanner_->toggleUserShown();
 }
 
 void Split::dragEnterEvent(QDragEnterEvent *event)
