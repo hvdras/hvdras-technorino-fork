@@ -182,6 +182,7 @@ private:
     SplitHeader *const header_;
     PinnedMessageWidget *const pinnedBanner_;
     PredictionBanner *const predictionBanner_;
+    KickPredictionWidget *const kickPredictionWidget_;
     PollBanner *const pollBanner_;
     QTimer *predictionPollRefreshTimer_{};
     ChannelView *const view_;

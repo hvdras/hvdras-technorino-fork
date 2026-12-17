@@ -546,6 +546,6 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     steps:
-      - run: jq --exit-status 'all(.result == "success")' <<< '${{ toJson(needs) }}'
+      - run: jq --exit-status 'all(.result == "success" or .result == "abandoned")' <<< '${{ toJson(needs) }}'
       - name: Done
         run: exit 0

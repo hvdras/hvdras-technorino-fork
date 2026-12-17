@@ -26,8 +26,6 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
-#include <QPainter>
-#include <QPaintEvent>
 #include <QPixmap>
 #include <QPointer>
 #include <QRegularExpression>
@@ -210,7 +208,7 @@ PinnedMessageWidget::PinnedMessageWidget(QWidget *parent)
                          }
                          QDesktopServices::openUrl(url);
                      });
-    contentBox->addWidget(this->messageText_);
+    this->contentBox_->addWidget(this->messageText_);
 
     // Footer: [sender · time] ... [countdown]
     auto *footerRow = new QHBoxLayout();
@@ -270,19 +268,6 @@ void PinnedMessageWidget::tickProgress()
     this->countdownLabel_->setText(
         u"\u23F1 %1"_s.arg(formatCountdown(remaining)));
     this->countdownLabel_->show();
-}
-
-void PinnedMessageWidget::paintEvent(QPaintEvent *event)
-{
-    QPainter painter(this);
-    auto *theme = getTheme();
-
-    // Fill background (same color as the split header above)
-    painter.fillRect(event->rect(), theme->splits.header.background);
-
-    // Draw 1px top border
-    painter.setPen(theme->splits.header.border);
-    painter.drawLine(0, 0, this->width() - 1, 0);
 }
 
 void PinnedMessageWidget::openUserCard(const QString &login)
@@ -622,10 +607,10 @@ void PinnedMessageWidget::scaleChangedEvent(float newScale)
     const float s = newScale * std::clamp(float(getSettings()->pinnedMessageScale),
                                           0.5F, 2.0F);
 
-    QFont headerFont = this->pinnedByLabel_->font();
+    QFont headerFont = this->headerLabel_->font();
     headerFont.setFamily(getSettings()->chatFontFamily.getValue());
     headerFont.setPointSizeF(chatFontPt * 0.86F * s);
-    this->pinnedByLabel_->setFont(headerFont);
+    this->headerLabel_->setFont(headerFont);
     this->countdownLabel_->setFont(headerFont);
 
     QFont bodyFont = this->messageText_->font();

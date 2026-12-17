@@ -315,7 +315,7 @@ void requestTextTranslation(const QString &text, const QString &targetLanguage,
                            {
                                onError(
                                    QStringLiteral("Translation failed: HTTP %1.")
-                                       .arg(result.status()));
+                                       .arg(result.status().value_or(0)));
                            }
                        })
                        .finally([onFinished] {

@@ -557,13 +557,13 @@ IndirectChannel SelectChannelDialog::getSelectedChannel() const
             this->ui_.kickName->text().trimmed());
     }
 
-    if (this->ui_.notebook->isSelected(this->ui_.youtubePage))
+    if (this->ui_.notebook->getSelectedPage() == this->ui_.youtubePage)
     {
         return getApp()->getYouTubeChatServer()->getOrCreate(
             this->ui_.youtubeVideoId->text().trimmed());
     }
 
-    if (this->ui_.notebook->isSelected(this->ui_.multiPage))
+    if (this->ui_.notebook->getSelectedPage() == this->ui_.multiPage)
     {
         QVarLengthArray<MultiChannel::Spec, 4> specs;
         for (int i = 0; i < this->ui_.multiView->count(); i++)

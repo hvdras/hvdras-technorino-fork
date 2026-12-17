@@ -116,6 +116,7 @@ Split::Split(QWidget *parent)
     , header_(new SplitHeader(this))
     , pinnedBanner_(new PinnedMessageWidget(this))
     , predictionBanner_(new PredictionBanner(this))
+    , kickPredictionWidget_(new KickPredictionWidget(this))
     , pollBanner_(new PollBanner(this))
     , view_(new ChannelView(this, this, ChannelView::Context::None,
                             getSettings()->scrollbackSplitLimit))
@@ -133,6 +134,7 @@ Split::Split(QWidget *parent)
     this->vbox_->addWidget(this->header_);
     this->vbox_->addWidget(this->pinnedBanner_);
     this->vbox_->addWidget(this->predictionBanner_);
+    this->vbox_->addWidget(this->kickPredictionWidget_);
     this->vbox_->addWidget(this->pollBanner_);
     this->vbox_->addWidget(this->view_, 1);
     this->vbox_->addWidget(this->input_);
@@ -767,7 +769,7 @@ PinnedMessageWidget *Split::getPinnedBanner() const
 
 KickPredictionWidget *Split::getPredictionBanner() const
 {
-    return this->predictionBanner_;
+    return this->kickPredictionWidget_;
 }
 
 void Split::updateInputPlaceholder()
@@ -1137,7 +1139,7 @@ void Split::updateChannelConnections()
                 this->header_->updateChannelText();
             });
         this->pinnedBanner_->setChannel(tc);
-        this->predictionBanner_->setChannel(nullptr);
+        this->kickPredictionWidget_->setChannel(nullptr);
     }
     else if (kc != nullptr)
     {
@@ -1155,12 +1157,12 @@ void Split::updateChannelConnections()
                 this->getInput().setSendWaitStatus(text);
             });
         this->pinnedBanner_->setChannel(nullptr);
-        this->predictionBanner_->setChannel(kc);
+        this->kickPredictionWidget_->setChannel(kc);
     }
     else
     {
         this->pinnedBanner_->setChannel(nullptr);
-        this->predictionBanner_->setChannel(nullptr);
+        this->kickPredictionWidget_->setChannel(nullptr);
     }
 }
 
@@ -1574,7 +1576,7 @@ void Split::togglePinnedBanner()
 
 void Split::togglePredictionBanner()
 {
-    this->predictionBanner_->toggleUserShown();
+    this->kickPredictionWidget_->toggleUserShown();
 }
 
 void Split::dragEnterEvent(QDragEnterEvent *event)

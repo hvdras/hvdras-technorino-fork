@@ -16,6 +16,7 @@ using ChannelPtr = std::shared_ptr<Channel>;
 class TwitchChannel;
 class KickChannel;
 class YouTubeChannel;
+class TwitchAccount;
 
 struct CommandContext {
     QStringList words;
@@ -35,6 +36,11 @@ struct CommandContext {
 
     // Can be null if `channel` is null or if `channel` is not a YouTube channel
     YouTubeChannel *youtubeChannel;
+
+    /// The Twitch user that executed the command.
+    ///
+    /// If the user is not logged in, it returns a dummy anonymous account.
+    std::shared_ptr<TwitchAccount> executor;
 };
 
 }  // namespace chatterino

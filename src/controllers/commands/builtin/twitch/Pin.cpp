@@ -279,7 +279,7 @@ QString pin(const CommandContext &ctx)
             u"Sending pinned messages via /pin is disabled in settings."_s);
         return {};
     }
-    sendPinnedMessage(chan, currentUser, action->text, action->duration);
+    sendPinnedMessage(chan, ctx.executor, action->text, action->duration);
     return {};
 }
 
