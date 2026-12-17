@@ -477,9 +477,9 @@ jobs:
 
   # MARK: Create release
   create-release:
-    needs: [build-ubuntu-docker, build-flatpak, build]
+    needs: [collect, build-ubuntu-docker, build-flatpak]
     runs-on: ubuntu-latest
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/technorino')
+    if: always() && needs.collect.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/technorino'
     permissions:
       contents: write # create release
 
